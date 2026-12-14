@@ -1,0 +1,4 @@
+'Core709.cut_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Core709.level_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Core709.sign_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Core709.absorption' depends on axioms: [propext, Classical.choice, Quot.sound]

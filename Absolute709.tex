@@ -1,0 +1,281 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=24mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage{fontspec,amsmath,amssymb,mathtools,xcolor,titlesec,fancyhdr}
+\definecolor{ink}{HTML}{153451}
+\definecolor{accent}{HTML}{006C61}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,pdftitle={An absolute cube-root bound for distinct multiples},pdfauthor={Maxwell Flanagan, AI-assisted research}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{accent} NUMBER THEORY \quad / \quad ERDŐS \#709}
+\fancyhead[R]{\sffamily\small\color{accent}14 DEC 2026 \quad / \quad PREPRINT V1}
+\fancyfoot[L]{\sffamily\small\color{ink}Maxwell Flanagan \quad / \quad AI-assisted research \quad / \quad Preprint}
+\fancyfoot[R]{\sffamily\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\large\bfseries\sffamily\color{ink}}{\thesection.}{0.5em}{}
+\titlespacing{\section}{0pt}{9pt}{4pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\newcommand{\T}{\mathbb T}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathcal E}
+\newcommand{\dist}[1]{\lVert #1\rVert_{\T}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1}}
+\begin{document}
+
+{\sffamily\bfseries\color{ink}\LARGE An absolute cube-root bound for distinct multiples\par}
+\vspace{2pt}
+{\small\color{accent}Maxwell Flanagan \quad / \quad AI-assisted investigation \quad / \quad Human review pending\par}
+\section{Statement and strategy}
+
+For $n\ge1$, let $f(n)$ be the least positive integer $k$ such that for every set $A$ of $n$ distinct integers at least two, every interval of $k\max A$ consecutive integers admits distinct representatives $x_d$ with $d\mid x_d$ for all $d\in A$.
+
+\lead{Theorem.} For every positive integer $n$,
+\begin{equation}
+ \boxed{ f(n)\le 28\,000\, n^{1/3}. } \tag{1}
+\end{equation}
+The constant is deliberately loose. The exponent remains $1/3$. This would remove the entire growing factor in the $n^{1/3+o(1)}$ upper bound of \href{https://github.com/La5u/erdos-709}{Lasu Shin}. The question \href{https://www.erdosproblems.com/709}{Erdős \#709} asks for good bounds or an asymptotic. No matching lower bound or asymptotic is claimed here.
+
+\lead{The new estimate.} Let $D$ be any set of $s\ge1$ distinct positive integers and $K\ge1$ an integer. Define
+\[
+ R_{D,K}(t)=\#\{(d,j): d\in D,\ j\in\Z,\ 0<|j|\le K,\ jd=t\}.
+\]
+We prove the uniform inequality
+\begin{equation}
+ \boxed{\sum_{a,b\in\Z} R_{D,K}(a) R_{D,K}(b) R_{D,K}(a-b)
+ \le 16\,000\,000\, s^2 K^2.} \tag{2}
+\end{equation}
+The set $D$ has distinct elements. The same $d$ may occur in more than one of the three factors. All representations are counted. The exclusion of $j=0$ matters. Including it would contribute at least $s^3$ from the origin alone.
+
+\lead{Why three factors appear.} A collision of two representatives involves a difference divisible by some $d$. Earlier bounds pay for the second moment of the number of divisors of a difference. We first use the fact that each of the retained endpoints lies on many progressions. Grouping differences by residue class and then squaring introduces two differences and a modulus dividing their difference. These are exactly the three factors of (2), apart from an elementary diagonal term.
+
+\lead{Guide to the proof.} Section 2 bounds the measure of angles where many dilates are close to integers. Section 3 recombines the powers of two to prove (2). Sections 4 and 5 give the number-theoretic argument, including the primitive midpoint count. The proof uses no bound for GCD sums and no synchronization hypothesis. Section 6 treats unrelated prescribed remainders. Section 7 shows why (2) itself cannot save a power.
+
+\lead{Provenance.} This draft builds on the midpoint argument of \href{https://arxiv.org/pdf/2607.26450}{Chen and Korsky, Lemma 2.1}, Shin's residue counts and matching reduction, and earlier private work on rich points by Gemini 4 Neon and OpenAI Codex. Codex developed the Fourier estimate and the application below under Maxwell Flanagan's direction. Gemini 4 Neon and Claude separately reviewed draft 8. Four supporting lemmas have Lean proofs. The full theorem awaits human review and formalization.
+
+\newpage
+\section{Concentration on the circle}
+
+On $\T=\mathbb R/\Z$ use Haar probability measure $\mu$, distance $\dist{x}$ to the nearest integer, and $\ee(x)=\exp(2\pi i x)$. For $0<h\le1/2$ put
+\[
+ g_h(x)=\max(1-\dist{x}/h,0),\qquad
+ \psi_h(x)=g_h(x)-g_h(x+1/2).
+\]
+The convolution of the interval indicator of $[-h/2,h/2]$ with itself, divided by $h$, gives $g_h$. Hence
+\begin{equation}
+ \widehat g_h(k)=h\left(\frac{\sin(\pi kh)}{\pi kh}\right)^2,\qquad
+ \widehat\psi_h(k)=(1-(-1)^k)\widehat g_h(k), \tag{3}
+\end{equation}
+with the quotient interpreted as one at zero. Both series converge absolutely. Their coefficients are nonnegative and each set of coefficients sums to one by evaluation at zero.
+
+\lead{Lemma 1.} If $D$ consists of $s$ distinct positive odd integers, then
+\begin{equation}
+ \int_{\T}\left|\sum_{d\in D}\psi_h(d\theta)\right|^3\,d\theta
+ \le 33\,000\, h s^2. \tag{4}
+\end{equation}
+
+\lead{Proof.} Write $F(\beta)=\sum_{d\in D}\ee(d\beta)$ and $H(\theta)=\sum_{d\in D}\psi_h(d\theta)$. Parseval gives $\|F\|_2^2=s$. Since $\widehat\psi_h(0)=0$, the expansion $H=\sum_{k\ne0}\widehat\psi_h(k)F(k\theta)$ gives $\|H\|_2\le\sqrt{s}$. Here each nonzero integer dilation preserves Haar measure. Thus $|H|\le64hs$ contributes at most $64hs^2$ to the integral. Also $|H|\le s$.
+
+Let $A_v(\theta)=\#\{d\in D:\dist{d\theta}\le v\}$. We have $|H(\theta)|\le A_{2h}(2\theta)$ by the support of the two tents. Consider a dyadic $\lambda=2^{-j}$, $j\ge0$, with $\lambda\ge32h$. Take the greatest power of two $P\le\lambda/(32h)$, so $P>\lambda/(64h)$. For each $\beta\in\T$,
+\begin{equation}
+ \sum_{P\theta=\beta} A_{2h}(\theta)= A_{2Ph}(\beta). \tag{5}
+\end{equation}
+Indeed, for an odd $d$ the $P$ lifts map bijectively under multiplication by $d$ to the $P$ lifts of $d\beta$. Their spacing is $1/P$, and $4Ph<1$. Exactly one lies within distance $2h$ of zero if $\dist{d\beta}\le2Ph$, and otherwise none does.
+
+Set $A=A_{2Ph}$. The number of lifts with $A_{2h}(\theta)\ge\lambda s$ is at most $A(\beta)/(\lambda s)$, and vanishes if $A(\beta)<\lambda s$. Averaging over all lifts proves
+\begin{equation}
+ \mu\{|H|\ge\lambda s\}\le\mu\{A_{2h}\ge\lambda s\}
+ \le\frac1{P\lambda s}\int_{A\ge\lambda s} A(\beta)\,d\beta. \tag{6}
+\end{equation}
+
+\newpage
+\lead{Summing the large values.} Since $4Ph\le1/8$, we can majorize the indicator of $\dist{x}\le 2Ph$ by $2g_{4Ph}(x)$. With $w_k=\widehat g_{4Ph}(k)$ this gives
+\[
+ A(\beta)\le 8Phs+2\sum_{k\ne0}w_k|F(k\beta)|.
+\]
+The constant term costs at most $\lambda s/4$. Frequencies with $|F(k\beta)|<\lambda s/8$ together cost at most $\lambda s/4$ since $\sum w_k=1$. Where $A\ge\lambda s$, at least $A/2$ is therefore accounted for by the remaining terms of the majorant. Haar invariance gives
+\[
+ \int_{A\ge\lambda s} A
+ \le 4\sum_{k\ne0}w_k \int_{|F(k\beta)|\ge\lambda s/8}|F(k\beta)|\,d\beta
+ \le 4\int_{|F|\ge\lambda s/8}|F|.
+\]
+Using (6) and $P>\lambda/(64h)$ yields
+\[
+ (\lambda s)^3\mu\{|H|\ge\lambda s\}
+ \le 256h s^2\lambda\int_{|F|\ge\lambda s/8}|F|.
+\]
+Each value $64hs<|H|\le s$ lies in a unique interval $[\lambda s,2\lambda s)$ with $\lambda>32h$. The scale $\lambda=1$ includes $|H|=s$. Sum these estimates \emph{before} estimating the last integral. At a fixed $\beta$ the sum of the eligible $\lambda$ is at most $16|F(\beta)|/s$ by the geometric series. Thus the large values contribute at most
+\[
+ 8\cdot256h s^2 \int |F|\frac{16|F|}{s}=32\,768h s^2.
+\]
+Adding $64hs^2$ proves (4). \hfill$\square$
+
+\section{Recombining the powers of two}
+
+For general $D$, split $H=\sum_{r\ge0}H_r$ by $r=v_2(d)$, where $H_r$ sums the terms with exact valuation $r$. Write $s_r$ for the number of these terms. By applying (4) to their odd parts at $2^r\theta$,
+\[
+ \|H_r\|_3^3\le 33\,000 h s_r^2 .
+\]
+Let $X=\sum_{j>r}H_j$, $Y=H_r$. The translation $\theta\mapsto\theta+2^{-r-1}$ fixes $X$ and negates $Y$. For real $x,y$,
+\[
+ (|x+y|^3+|x-y|^3)/2\le(x^2+2y^2)^{3/2}.
+\]
+For $|x|\ge|y|$ this follows from $(1+t)^{3/2}\ge1+3t/2$. For $|x|\le|y|$, squaring and dividing by $y^6$ when $y\ne0$ leaves $u^3-3u^2+6u+7\ge0$ for $u=x^2/y^2\in[0,1]$.
+
+\newpage
+Averaging with the translated copy and using the triangle inequality in $L^{3/2}$ gives
+\[
+ \|X+Y\|_3^2\le\|X^2+2Y^2\|_{3/2}\le\|X\|_3^2+2\|Y\|_3^2.
+\]
+Starting at the largest valuation and working down,
+\[
+ \|H\|_3^2\le 2(33\,000h)^{2/3}\sum_r s_r^{4/3}
+ \le 2(33\,000h)^{2/3}s^{4/3}.
+\]
+Consequently, for arbitrary $D$,
+\begin{equation}
+ \left\|\sum_{d\in D}\psi_h(d\theta)\right\|_3^3\le 100\,000 h s^2. \tag{7}
+\end{equation}
+
+\lead{Proof of (2).} We next split the multiplier $j$ by its own valuation. For $\ell\ge0$ with $2^\ell\le K$ put $h_\ell=2^\ell/(2K)$ and set
+\[
+ \Phi(\theta)=\sum_{2^\ell\le K}\frac5{4h_\ell}
+        \sum_{d\in D}\psi_{h_\ell}(2^\ell d\theta).
+\]
+This real even function has nonnegative, absolutely summable Fourier coefficients. They satisfy
+\begin{equation}
+ \widehat\Phi(t)\ge R_{D,K}(t)\qquad(t\in\Z). \tag{8}
+\end{equation}
+Indeed, each representation $t=jd$ with $0<|j|\le K$ gives $j=2^\ell m$ with $m$ odd and $|m|h_\ell\le1/2$. Using $\sin v\ge2v/\pi$ for $0\le v\le\pi/2$ in (3),
+\[
+ \widehat\psi_{h_\ell}(m)\ge 8h_\ell/\pi^2\ge 4h_\ell/5 .
+\]
+Thus the corresponding summand contributes at least one. Different representations at a fixed frequency use different pairs $(d,\ell)$, since $d$ fixes $j$.
+
+Absolute summability permits termwise multiplication. By (8), nonnegativity and evenness, the left side of (2) is bounded by the constant coefficient $\sum_{a+b+c=0}\widehat\Phi(a)\widehat\Phi(b)\widehat\Phi(c)=\int_{\T}\Phi^3\le\|\Phi\|_3^3$. By (7) and the triangle inequality,
+\[
+ \|\Phi\|_3\le\tfrac54(100\,000)^{1/3}s^{2/3}\sum_{2^\ell\le K}h_\ell^{-2/3}
+ \le \frac{5(100\,000)^{1/3}s^{2/3}(2K)^{2/3}}{4(1-2^{-2/3})}.
+\]
+The cube is at most $16\,000\,000\,s^2K^2$, using $2^{-2/3}<63/100$. This proves (2). \hfill$\square$
+
+\lead{Scope.} No size restriction on the members of $D$ was used in (2). The estimate concerns additive relations among short multiples. It allows some individual numbers to have many representations.
+
+\newpage
+\section{From a small union to residue collisions}
+
+Fix a positive integer $R$ and a nonempty set $D\subset(R/2,R]\cap\Z$ of size $s$. In any interval of $LR$ consecutive integers, $L\ge65$, let $P_d$ be the first $L$ multiples of $d$ for each $d\in D$. These exist because $LR\ge Ld$. Hall only requires a union of size at least $s$. We will rule out even equality. Suppose their union $U$ has at most $s$ elements. Define
+\[
+ B(u)=\#\{d:u\in P_d\},\qquad V=\{u\in U:B(u)\ge L/18\},
+ \qquad m_d(c)=\#\{x\in V:x\equiv c\bmod d\}.
+\]
+Our target is a two-sided estimate for $\E=\sum_{d\in D}\sum_{c\bmod d}m_d(c)^2$.
+
+\lead{Recovering the step.} Write $P_e=\{e(a+i):0\le i<L\}$ for an integer $a$. Count triples $u=e(a+i),\ x=u+ek,\ w=u+2ek$ in $P_e$ with $k\in\Z\setminus\{0\}$. Call them primitive when $\gcd(a+i,|k|)=1$. Then
+\[
+ e=\gcd(|u|,|x-u|)=\gcd(|x|,|w|).
+\]
+This also works for zero or negative endpoints. There are at least $L^2/2-L$ triples before the coprimality condition, by summing $2(L-2k)$ over positive $k<L/2$. For a prime $p$, triples with $p\mid k$ and $p\mid a+i$ number at most
+\[
+ 2\sum_{j=1}^m\left(\frac{L-2pj}{p}+1\right)
+ =2m(L/p-m)\le L^2/(2p^2),\qquad m=\lfloor(L-1)/(2p)\rfloor.
+\]
+For each sign of $k$ the permitted indices form a consecutive interval. The sum of $1/p^2$ over primes is below $47/100$, by summing up to $17$ and bounding the remaining odd terms by $\sum_{j\ge9}1/(4j(j+1))=1/36$. At least $(53/200-1/L)L^2\ge(49/200)L^2$ triples per progression survive.
+
+\lead{Keeping two rich endpoints.} Keep primitive triples with $x,w\in V$. At most $sL/18$ incidences lie outside $V$. A lost middle incidence costs at most $L$ triples, and a lost final incidence costs at most $L/2$ since the initial index must have the same parity and be different. The total retained count $C$ is therefore at least $(97/600)sL^2$.
+
+Let $C_u$ count retained triples starting at $u$ and let $r_3(u)$ count ordered pairs $x,w\in V$ with $2x-w=u$, $x\ne w$. Recovery gives $C_u\le r_3(u)$, and parity gives $C_u\le LB(u)/2$. By Cauchy--Schwarz,
+\[
+ 2(97/600)^2sL^3\le \frac{2C^2}{Ls}\le\frac2L\sum_u C_u^2
+ \le\sum_{u\in U}B(u)r_3(u)
+ \le\sum_{d,c}m_d(c)m_d(2c)\le\sqrt2\,\E .
+\]
+Indeed $d\mid u$ forces $w\equiv2x\bmod d$ and doubling has fibers of size at most two. In particular,
+\begin{equation}
+ sL^3\le 28\,\E. \tag{9}
+\end{equation}
+
+\newpage
+\section{Bounding the collisions and applying Hall's theorem}
+
+Let $r(t)=\#\{(x,y)\in V^2:x-y=t\}$. Let $\rho(t)$ count the $d\in D$ dividing $t$ when $0<|t|<LR$ and set it to zero otherwise. Expanding the squares gives
+\[
+ \E=s|V|+\sum_t\rho(t)r(t).
+\]
+For each such pair $x,y$, at least $L/18$ moduli $d$ divide $x$, hence $y\equiv-t\bmod d$. For given $t,y$, the first endpoint $x$ is determined. Therefore
+\[
+ (L/18) r(t)\le\sum_{d\in D}m_d(-t).
+\]
+Put $\nu_d(c)=\sum_{t\equiv c\bmod d}\rho(t)$. Grouping by residue and applying Cauchy--Schwarz gives
+\begin{equation}
+ \E\le s^2+\frac{18}{L}\sum_{d,c}m_d(-c)\nu_d(c)
+ \le s^2+\frac{18}{L}\sqrt{\E}\left(\sum_{d,c}\nu_d(c)^2\right)^{1/2}. \tag{10}
+\end{equation}
+
+\lead{The decisive count.} The last sum of squares is
+\[
+ \sum_{a,b}\rho(a)\rho(b)\#\{d\in D:d\mid a-b\}.
+\]
+Its diagonal is $s\sum_a\rho(a)^2$. Since $\rho\le R_{D,2L}$ and $R_{D,2L}$ is the sum of $4L$ indicators of sets $jD$ of size $s$, the triangle inequality in $\ell^2$ bounds the diagonal by $16s^2 L^2$.
+
+Off the diagonal, $0<|a-b|<2LR$ for contributing pairs. Each divisor $d\in D$ of $a-b$ gives a nonzero multiplier of absolute value below $4L$. All three factors are thus bounded by their counterparts in (2) with $K=4L$. Consequently
+\[
+ \sum_{d,c}\nu_d(c)^2\le(16+16\cdot16\,000\,000)s^2L^2
+ < (16\,001\,sL)^2.
+\]
+By (10), $z=\sqrt{\E}/s$ satisfies $z^2\le1+18\cdot16\,001z$, whence $z\le288\,019$. Using (9), a small union requires
+\begin{equation}
+ L^3\le28(288\,019)^2s < 13\,999^3s. \tag{11}
+\end{equation}
+
+\lead{Every input and every shift.} Take $L=\lfloor14\,000\,n^{1/3}\rfloor\ge13\,999\,n^{1/3}$. For $R_i=\lfloor\max A/2^i\rfloor$ give each nonempty band $(R_{i+1},R_i]$ a disjoint block of $LR_i$ consecutive integers. These fit since $\sum_i R_i\le2\max A$. Every nonempty subfamily of any band has $s\le n$, so (11) excludes a union of size at most $s$ in its block. Hall's marriage theorem supplies representatives within each band. The blocks are disjoint, proving $f(n)\le2L$ and (1). \hfill$\square$
+\newpage
+\section{An extension to unrelated prescribed remainders}
+
+\lead{Theorem 2.} Suppose each $d\in A$ is given an arbitrary residue $b_d\bmod d$. Every interval of $400\,000\lceil n^{1/3}\rceil\max A$ consecutive integers admits distinct representatives $x_d\equiv b_d\bmod d$. The remainders need not admit a common solution.
+
+In a band $D\subset(R/2,R]$ take \emph{all} members of each assigned class in an interval $J$ of $LR$ sites, for $L\ge65$. Let $U$ be their union. Suppose $|U|\le s=|D|$. The coprimality argument in Section 4 used a common origin. For arbitrary residues, we instead count distinct progressions of three terms using a complete period for each step separately.
+
+\lead{Compression for one step.} Fix an integer $1\le t\le LR/4$. For each $d\in D$ dividing $t$, the condition $u\equiv b_d\bmod d$ describes a subset of $\Z/t\Z$. The union of these subsets has size at least
+\begin{equation}
+ \sum_{\substack{d\in D\\d\mid t}}\varphi(t/d),\qquad \varphi(1)=1. \tag{12}
+\end{equation}
+To see this, use the Chinese remainder theorem to write $\Z/t\Z$ as a product over prime powers. Replace the prescribed residues in one prime coordinate by zero, leaving the others unchanged. In every fiber with the other coordinates fixed, the surviving classes in this coordinate now form a nested family of subgroups. The largest of their sizes was a lower bound on their previous union, so the change cannot increase the total union. Repeating for all primes leaves the zero classes. In that union, each $d$ accounts for the disjoint set of residues $u$ with $\gcd(u,t)=d$, of size $\varphi(t/d)$. For $t=1$ the assertion holds directly.
+
+\lead{Counting triples.} The possible starts of $(u,u+t,u+2t)$ in $J$ form an interval of $LR-2t$ sites. This contains at least $LR/(4t)$ complete periods of length $t$, because $LR-2t\ge LR/2$ and $\lfloor x\rfloor\ge x/2$ for $x\ge1$. Each residue in the union gives a triple in one assigned class. Counting a triple once even if several classes realize it, (12) gives a total at least
+\[
+ \sum_{1\le t\le LR/4}\frac{LR}{4t}\sum_{\substack{d\in D\\d\mid t}}\varphi(t/d)
+ \ \ge\ \frac{sL}{4}\sum_{j\le\lfloor L/4\rfloor}\frac{\varphi(j)}j
+ \ \ge\ \frac{sL^2}{40}.
+\]
+The first inequality takes $t=jd$ with $j\le\lfloor L/4\rfloor$. For any integer $M\ge1$, the average of $\varphi(j)/j$ over $1\le j\le M$ is at least $1-\sum_p1/p^2>53/100$ by the union bound over prime divisors and $\lfloor M/p\rfloor\le M/p$. Also $\lfloor L/4\rfloor\ge L/5$.
+
+\newpage
+\lead{Rich points and matching.} Let $B(u)$ count the assigned classes containing $u\in J$. Set $V=\{u\in U:B(u)\ge L/80\}$. There are at most $sL/80$ lost incidences. Each costs at most $L/2$ triples as middle and $L/2$ as final point, since a realizing step $t$ is a positive multiple of $d>R/2$ with $t\le LR/4$. Thus at least $sL^2/80$ distinct triples retain both these endpoints in $V$.
+
+For a given start $u$ the number $C_u$ of retained triples is at most $(L/2)B(u)$ and at most $r_3(u)$ as in Section 4. Now the relation for $x,w$ is $w\equiv2x-b_d\bmod d$. The map $c\mapsto 2c-b_d$ again has fibers of size at most two. Consequently
+\[
+ 2sL^3/80^2\le\sum_{u\in U}B(u)r_3(u)\le\sqrt2\,\E,
+ \qquad sL^3\le 4600\,\E .
+\]
+In Section 5 replace $18$ by $80$ and $m_d(-t)$ by $m_d(b_d-t)$. This permutes the residue sums in Cauchy--Schwarz. The estimate for $\sum_{d,c}\nu_d(c)^2$ is unchanged. Thus
+\[
+ \sqrt{\E}/s\le 1+80\cdot16\,001=1\,280\,081,\qquad
+ L^3\le4600(1\,280\,081)^2s<200\,000^3s.
+\]
+Take $L=200\,000\lceil n^{1/3}\rceil$. The same disjoint blocks and Hall argument as in Section 5 prove Theorem 2. \hfill$\square$
+
+\section{Why a smaller exponent needs more information}
+
+The order $s^2K^2$ in (2) is attained up to an absolute constant even within one band. Let $D=\{s+1,\ldots,2s\}$ and use positive multipliers $j\le m=\lfloor K/2\rfloor$. For each $f\in D$, distribute the $sm$ products $jd$ with multiplicities among the $f$ residue classes. The number of ordered pairs congruent modulo $f$, summed over $f\in D$, is at least
+\[
+ \sum_{f\in D}(sm)^2/f\ge s^2m^2/2 .
+\]
+Equal products contribute at most $4s^2m(1+\log m)$. Indeed, in $jd=j'd'$ write $(j,j')=g(u,v)$ with coprime $u,v$ and $r=\max(u,v)$. There are at most $2r$ choices of $(u,v)$, at most $m/r$ choices of $g$, and at most $2s/r$ choices of $(d,d')=(av,au)$. Sum over $r\le m$ and multiply by $s$ for the choices of $f$.
+
+Every remaining pair gives a nonzero difference divisible by $f$ with quotient of absolute value at most $2m\le K$. Hence it contributes to (2). For $K\ge74$ we have $m\ge37$. The factor $1/2-4(1+\log m)/m$ is positive at 37 and increasing thereafter, giving a uniform positive multiple of $s^2K^2$. This example concerns the auxiliary count. It gives no lower bound of that order for $f(n)$. A power saving for \#709 would have to use more than a uniform improvement of (2).
+\end{document}

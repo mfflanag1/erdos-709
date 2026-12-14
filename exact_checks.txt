@@ -1,0 +1,9 @@
+Piecewise exact integrals: 30 interior sign changes: 330
+Lift identities: 1962 endpoint constructions: 1260 controls: 2
+All nonempty subsets of 1 through 8, multipliers 1 through 5: 1275
+Residue transfers, including shifts and empty rich sets: 2016
+Complete-period unions: 209993 incompatible residue systems: 193970
+Shifted three-term counts in full windows: 108
+Sharpness examples: 16
+Constant inequalities and signed primitive-step controls passed.
+All exact checks passed.
